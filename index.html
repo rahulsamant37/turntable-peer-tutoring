@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Turntable · Peer tutoring</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f6ef;
+      color: #142f29;
+      font:
+        15px/1.45 system-ui,
+        sans-serif;
+      --ink: #113f36;
+      --line: #dfe4da;
+    }
+    button,
+    input {
+      font: inherit;
+      color: inherit;
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid #cfd7cd;
+      background: white;
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    button:hover {
+      box-shadow: 0 0 0 2px #a2bdac;
+    }
+    button:disabled {
+      cursor: default;
+      opacity: 0.45;
+      box-shadow: none;
+    }
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #db8737;
+      outline-offset: 2px;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    header {
+      background: #fffefa;
+      border-bottom: 1px solid var(--line);
+    }
+    .frame {
+      width: min(1160px, 94%);
+      margin: auto;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .apart {
+      justify-content: space-between;
+    }
+    header > .row {
+      min-height: 72px;
+      padding-block: 10px;
+    }
+    .logo {
+      font-weight: 750;
+      letter-spacing: -1.2px;
+      font-size: 24px;
+    }
+    .logo svg {
+      width: 36px;
+      height: 36px;
+    }
+    .meta {
+      font:
+        600 11px/1.5 ui-monospace,
+        monospace;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+    .muted {
+      color: #586e60;
+      font-size: 13px;
+    }
+    .quiet {
+      background: transparent;
+      border: 0;
+      padding: 6px 8px;
+      font-size: 13px;
+    }
+    .solid {
+      background: var(--ink);
+      color: white;
+      border-color: var(--ink);
+    }
+    .intro {
+      padding: 23px 0 18px;
+    }
+    h1 {
+      font:
+        normal 42px/1.2 Georgia,
+        serif;
+      letter-spacing: -1.6px;
+    }
+    .badge {
+      color: #4c6345;
+      background: #e6eddb;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .hero {
+      background: var(--ink);
+      color: #fffefa;
+      display: grid;
+      grid-template-columns: 1fr 1.4fr 1fr;
+      align-items: center;
+      border-radius: 18px;
+      gap: 32px;
+      padding: 22px 30px;
+    }
+    .hero .meta,
+    .hero b {
+      color: #d6f19c;
+    }
+    .hero strong {
+      font-size: 46px;
+      letter-spacing: -2px;
+      line-height: 1.1;
+    }
+    .hero small {
+      color: #cfddd7;
+    }
+    .bar {
+      height: 10px;
+      border-radius: 20px;
+      background: #42645e;
+      overflow: hidden;
+      margin: 5px 0 10px;
+    }
+    .bar:last-child {
+      margin: 5px 0 0;
+    }
+    .bar div {
+      height: 100%;
+      border-radius: 20px;
+      background: #d6f19c;
+    }
+    .bar .base {
+      background: #a6c3b7;
+    }
+    .hero p {
+      font-size: 14px;
+    }
+    .hero .note {
+      border-left: 1px solid #52756b;
+      padding-left: 24px;
+      line-height: 1.55;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(310px, 1fr);
+      gap: 18px;
+      margin-top: 18px;
+      align-items: start;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fffefa;
+      overflow: hidden;
+      box-shadow: 0 3px 5px #123e3504;
+    }
+    .head {
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    h2 {
+      font-size: 18px;
+      letter-spacing: -0.45px;
+    }
+    #students > div,
+    #tutors > div {
+      min-height: 54px;
+      border-bottom: 1px solid #e7ebe4;
+      padding: 8px 18px;
+      gap: 9px;
+      display: grid;
+      align-items: center;
+    }
+    #students > div {
+      grid-template-columns: 28px 1fr 1.1fr 1fr 30px;
+    }
+    #students > div:last-child,
+    #tutors > div:last-child {
+      border: 0;
+    }
+    #students .columns {
+      min-height: 32px;
+      color: #64726b;
+      background: #f5f7f1;
+      font-size: 10px;
+      letter-spacing: 1px;
+    }
+    .number {
+      font:
+        13px ui-monospace,
+        monospace;
+      color: #63756c;
+    }
+    .name {
+      font-weight: 650;
+      overflow-wrap: anywhere;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 550;
+      border-radius: 6px;
+      padding: 4px 8px;
+      overflow-wrap: anywhere;
+    }
+    .t0 {
+      background: #e6e1f7;
+      color: #51448a;
+    }
+    .t1 {
+      background: #ffe5c8;
+      color: #8b491b;
+    }
+    .t2 {
+      background: #d7ede7;
+      color: #216753;
+    }
+    .t3 {
+      background: #dae9fc;
+      color: #365680;
+    }
+    .t4 {
+      background: #f8deea;
+      color: #8f365b;
+    }
+    .match {
+      color: #155c41;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+    .match:before {
+      content: "→";
+      margin-right: 7px;
+    }
+    .waiting {
+      background: #fff7e7;
+    }
+    .wait {
+      color: #92511a;
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .edit {
+      border: 0;
+      background: transparent;
+      color: #5a7166;
+      padding: 6px;
+      font-size: 15px;
+      line-height: 1.1;
+    }
+    .foot {
+      padding: 13px 18px;
+      border-top: 1px solid var(--line);
+      background: #fcfcf6;
+    }
+    .hint {
+      background: #eaf0dd;
+      border-radius: 13px;
+      padding: 16px 20px;
+      margin-top: 14px;
+      font-size: 14px;
+    }
+    .hint p {
+      margin-top: 6px;
+    }
+    .hint,
+    .note {
+      overflow-wrap: anywhere;
+    }
+    #tutors > div {
+      grid-template-columns: 34px 1fr 30px;
+      min-height: 62px;
+    }
+    .avatar {
+      background: #e7eee6;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      font:
+        18px Georgia,
+        serif;
+    }
+    .skills {
+      font-size: 12px;
+      color: #56695f;
+      overflow-wrap: anywhere;
+    }
+    .small {
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+    .empty {
+      padding: 28px 20px;
+      color: #53695b;
+    }
+    footer {
+      padding: 18px 0 32px;
+    }
+    dialog {
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 26px;
+      width: min(420px, 92vw);
+    }
+    dialog::backdrop {
+      background: #0a292478;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin: 15px 0;
+    }
+    input {
+      display: block;
+      width: 100%;
+      background: white;
+      padding: 11px;
+      border: 1px solid #abbbad;
+      border-radius: 8px;
+      margin-top: 5px;
+    }
+    dialog p {
+      margin: 14px 0;
+    }
+    #remove {
+      color: #a64325;
+    }
+    .switch {
+      display: flex;
+      padding: 3px;
+      background: #ecf0e7;
+      border-radius: 9px;
+    }
+    .switch button {
+      padding: 7px 11px;
+      background: transparent;
+      border: 0;
+      font-size: 13px;
+    }
+    .switch [aria-pressed="true"] {
+      background: white;
+      box-shadow: 0 1px 4px #123e3520;
+    }
+    @media (max-width: 850px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .hero {
+        grid-template-columns: 1fr 1.3fr;
+        gap: 15px;
+      }
+      .hero .note {
+        grid-column: 1/-1;
+        border: 0;
+        padding: 0;
+      }
+      h1 {
+        font-size: 35px;
+      }
+    }
+    @media (max-width: 560px) {
+      .hero {
+        padding: 16px;
+      }
+      .hero strong {
+        font-size: 32px;
+      }
+      header .muted,
+      .intro .meta {
+        display: none;
+      }
+      .logo {
+        font-size: 20px;
+      }
+      .logo svg {
+        width: 28px;
+      }
+      .intro {
+        padding: 18px 0 14px;
+      }
+      .row {
+        gap: 5px;
+      }
+      button {
+        padding: 9px;
+        font-size: 13px;
+      }
+      .head {
+        padding: 12px;
+      }
+      .hero p {
+        font-size: 12px;
+      }
+      #students > div {
+        padding: 10px 7px;
+        gap: 4px;
+        grid-template-columns: 18px 1fr 1.1fr 1fr 23px;
+        font-size: 13px;
+      }
+      #students .columns {
+        font-size: 9px;
+      }
+      .tag {
+        padding: 3px 5px;
+        font-size: 11px;
+      }
+      .match {
+        font-size: 12px;
+      }
+      .match:before {
+        margin-right: 3px;
+      }
+      .meta {
+        letter-spacing: 0.7px;
+      }
+      h1 {
+        font-size: 30px;
+      }
+      .foot {
+        padding: 12px;
+      }
+      .quiet {
+        padding: 5px;
+      }
+      .edit {
+        padding: 2px;
+      }
+    }
+    button.wait {
+      background: transparent;
+      border: 0;
+      padding: 4px 0;
+      justify-self: start;
+      text-decoration: underline dotted;
+      text-underline-offset: 4px;
+    }
+    #students > div > span,
+    #tutors > div > div {
+      min-width: 0;
+    }
+    #detail {
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+    dialog {
+      max-height: 85vh;
+      overflow: auto;
+    }
+    .small {
+      white-space: nowrap;
+    }
+  </style>
+  <header>
+    <div class="frame row apart">
+      <div class="row logo">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="12" fill="#123e35" />
+          <path
+            d="M9 12H25Q31 12 31 19M31 28H15Q9 28 9 21"
+            stroke="#d6f19c"
+            stroke-width="4"
+            fill="none"
+            stroke-linecap="round"
+          />
+          <circle cx="16" cy="20" r="3" fill="#fff" />
+          <circle cx="24" cy="20" r="3" fill="#fff" /></svg
+        >Turntable
+      </div>
+      <div class="row">
+        <span class="muted">● Local session</span
+        ><button class="quiet" id="how">How it works</button
+        ><button id="reset" class="small">New session</button>
+      </div>
+    </div>
+  </header>
+  <main class="frame">
+    <section class="intro row apart">
+      <div>
+        <div class="row">
+          <span class="meta">Peer tutoring</span><span class="badge" id="round"></span>
+        </div>
+        <h1>Office hours</h1>
+      </div>
+      <div class="row">
+        <button id="undo">↶ Undo</button><button id="add" class="solid">+ Add student</button>
+      </div>
+    </section>
+    <section class="hero" aria-live="polite">
+      <div>
+        <div class="meta" id="mode"></div>
+        <strong id="score"></strong><br /><small id="capacity"></small>
+      </div>
+      <div id="bars"></div>
+      <div class="note" id="explain"></div>
+    </section>
+    <div class="grid">
+      <section class="card">
+        <div class="head row apart">
+          <h2>Student queue</h2>
+          <div class="switch">
+            <button id="greedy">First fit</button><button id="smart">Optimized</button>
+          </div>
+        </div>
+        <div id="students"></div>
+        <div class="foot row apart">
+          <button id="save">Export CSV ↓</button
+          ><button class="solid" id="finish">Finish round →</button>
+        </div>
+      </section>
+      <aside>
+        <section class="card">
+          <div class="head row apart">
+            <h2>Tutors on duty</h2>
+            <button class="small" id="addTutor">+ Add tutor</button>
+          </div>
+          <div id="tutors"></div>
+        </section>
+        <section id="hint" class="hint"></section>
+      </aside>
+    </div>
+    <footer class="row apart muted">
+      <span id="notice" role="status">Sample session · Use aliases. Refreshing clears changes.</span
+      ><button id="demo" class="quiet">Reload example</button>
+    </footer>
+  </main>
+  <dialog id="dlg" aria-labelledby="heading">
+    <form id="editor">
+      <h2 id="heading"></h2>
+      <p id="detail"></p>
+      <div id="fields"></div>
+      <div class="row apart">
+        <button id="remove" type="button" class="quiet">Remove</button>
+        <div class="row">
+          <button type="button" id="cancel">Cancel</button
+          ><button class="solid" id="confirm">Save</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+  <script id="solver">
+    function match(students, tutors, optimize = true) {
+      const owner = tutors.map(() => -1);
+      function seat(i, tried) {
+        for (let j = 0; j < tutors.length; j++) {
+          if (tried.has(j) || !tutors[j].skills.includes(students[i].topic)) continue;
+          tried.add(j);
+          if (owner[j] === -1 || (optimize && seat(owner[j], tried))) {
+            owner[j] = i;
+            return true;
+          }
+        }
+        return false;
+      }
+      students.forEach((_, i) => seat(i, new Set()));
+      const assignment = students.map(() => -1);
+      owner.forEach((i, j) => {
+        if (i >= 0) assignment[i] = j;
+      });
+      return assignment;
+    }
+    // Starting from a waiting request, follow every qualified tutor and
+    // that tutor's current student. A free tutor proves a swap is possible.
+    function capacityGroup(students, tutors, plan, start) {
+      const people = new Set([start]),
+        tutorsInGroup = new Set();
+      const owners = tutors.map(() => -1);
+      plan.forEach((j, i) => {
+        if (j >= 0) owners[j] = i;
+      });
+      for (const i of people) {
+        tutors.forEach((t, j) => {
+          if (!t.skills.includes(students[i].topic)) return;
+          tutorsInGroup.add(j);
+          if (owners[j] >= 0) people.add(owners[j]);
+        });
+      }
+      return { people: [...people], tutors: [...tutorsInGroup] };
+    }
+  </script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) =>
+      String(s)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    const sample = () => ({
+      round: 1,
+      students: [
+        ["Neha", "Calculus"],
+        ["Dev", "Python"],
+        ["Maya", "Statistics"],
+        ["Omar", "Algebra"],
+        ["Ira", "Databases"],
+        ["Ravi", "Python"],
+        ["Jia", "Networks"],
+      ].map(([name, topic]) => ({ name, topic })),
+      tutors: [
+        ["Tara", "Calculus", "Algebra"],
+        ["Kai", "Python", "Databases"],
+        ["Asha", "Statistics"],
+        ["Noor", "Calculus"],
+        ["Jay", "Python"],
+      ].map(([name, ...skills]) => ({ name, skills })),
+    });
+    let state = sample(),
+      opt = true,
+      plan = [],
+      historyStack = [],
+      onConfirm;
+    const total = (a) => a.filter((j) => j >= 0).length;
+    function act(change, message) {
+      historyStack.push(JSON.stringify({ state, opt }));
+      if (historyStack.length > 30) historyStack.shift();
+      change();
+      render();
+      $("notice").textContent = message;
+    }
+    function render() {
+      const { students: s, tutors: t, round } = state;
+      const a = match(s, t, false),
+        b = match(s, t),
+        na = total(a),
+        nb = total(b);
+      plan = opt ? b : a;
+      $("mode").textContent = opt ? "Optimized matches" : "First-fit matches";
+      $("round").textContent = "Round " + round;
+      $("score").textContent = total(plan) + " / " + s.length;
+      $("capacity").textContent = t.length + " tutors · " + (s.length - total(plan)) + " waiting";
+      $("bars").innerHTML = [
+        ["First fit", na, "base"],
+        ["Optimized", nb, ""],
+      ]
+        .map(
+          ([label, n, cls]) =>
+            '<div class="row apart"><small>' +
+            label +
+            "</small><b>" +
+            n +
+            '</b></div><div class="bar"><div class="' +
+            cls +
+            '" style="width:' +
+            (100 * n) / Math.max(1, s.length) +
+            '%"></div></div>',
+        )
+        .join("");
+      const extra = s.findIndex((_, i) => a[i] < 0 && b[i] >= 0),
+        moved = a.indexOf(b[extra]);
+      $("explain").innerHTML =
+        nb > na
+          ? "<b>+" +
+            (nb - na) +
+            " served with optimization</b><p>" +
+            (moved >= 0 && b[moved] >= 0
+              ? esc(s[moved].name) +
+                " can see " +
+                esc(t[b[moved]].name) +
+                " instead of " +
+                esc(t[a[moved]].name) +
+                ". "
+              : "") +
+            esc(s[extra].name) +
+            " gets a place with " +
+            esc(t[b[extra]].name) +
+            ".</p>"
+          : "<b>" +
+            (!s.length
+              ? "Ready for arrivals"
+              : !t.length
+                ? "Add a tutor"
+                : nb === s.length
+                  ? "Everyone has a place"
+                  : "Same number served") +
+            "</b><p>One student per tutor. Earlier requests get priority when places are scarce.</p>";
+      const topics = [...new Set(s.map((x) => x.topic))];
+      $("students").innerHTML = s.length
+        ? '<div class="columns meta"><span>#</span><span>Student</span><span>Topic</span><span>Tutor</span></div>' +
+          s
+            .map(
+              (p, i) =>
+                '<div class="' +
+                (plan[i] < 0 ? "waiting" : "") +
+                '"><span class="number">' +
+                String(i + 1).padStart(2, "0") +
+                '</span><span class="name">' +
+                esc(p.name) +
+                '</span><span><span class="tag t' +
+                (topics.indexOf(p.topic) % 5) +
+                '">' +
+                esc(p.topic) +
+                "</span></span>" +
+                (plan[i] < 0
+                  ? '<button class="wait" aria-label="Why is ' +
+                    esc(p.name) +
+                    ' waiting?" data-why="' +
+                    i +
+                    '">Waiting</button>'
+                  : '<span class="match">' + esc(t[plan[i]].name) + "</span>") +
+                '<button class="edit" aria-label="Edit student ' +
+                esc(p.name) +
+                '" data-s="' +
+                i +
+                '">•••</button></div>',
+            )
+            .join("")
+        : '<p class="empty">Add a student and a topic to begin.</p>';
+      $("tutors").innerHTML =
+        t
+          .map(
+            (p, i) =>
+              '<div><span class="avatar">' +
+              esc(p.name[0]) +
+              '</span><div><div class="name">' +
+              esc(p.name) +
+              '</div><div class="skills">' +
+              p.skills.map(esc).join(" · ") +
+              '</div></div><button class="edit" aria-label="Edit tutor ' +
+              esc(p.name) +
+              '" data-t="' +
+              i +
+              '">•••</button></div>',
+          )
+          .join("") || '<p class="empty">Add tutors and list their topics.</p>';
+      const waiting = [...new Set(s.filter((_, i) => b[i] < 0).map((x) => x.topic))];
+      $("hint").innerHTML = waiting.length
+        ? '<div class="meta">Recruitment suggestion</div><p>One more tutor in ' +
+          waiting.map((x) => "<b>" + esc(x) + "</b>").join(" or ") +
+          " would serve one extra student beyond the optimized plan.</p>"
+        : '<div class="meta">Coverage</div><p>' +
+          (s.length
+            ? "The current tutors can cover every request."
+            : "Add requests to see which skills are needed.") +
+          "</p>";
+      $("undo").disabled = !historyStack.length;
+      $("finish").disabled = !total(plan);
+      $("save").disabled = !s.length;
+      $("smart").setAttribute("aria-pressed", opt);
+      $("greedy").setAttribute("aria-pressed", !opt);
+    }
+    function modal(title, body, action, submit) {
+      $("heading").textContent = title;
+      $("detail").textContent = body;
+      $("confirm").textContent = action;
+      $("fields").innerHTML = "";
+      $("remove").hidden = true;
+      $("cancel").hidden = false;
+      onConfirm = submit;
+      $("dlg").showModal();
+    }
+    function edit(tutor, i) {
+      const list = tutor ? state.tutors : state.students,
+        entry = list[i],
+        role = tutor ? "tutor" : "student";
+      if (!entry && list.length >= 150) {
+        $("notice").textContent = "Limit reached. Start another session.";
+        return;
+      }
+      const known = [
+        ...new Set([
+          ...state.tutors.flatMap((x) => x.skills),
+          ...state.students.map((x) => x.topic),
+        ]),
+      ];
+      modal(
+        (entry ? "Edit " : "Add ") + role,
+        tutor
+          ? "Separate topics with commas."
+          : "Use an alias and one topic. New students join at the end of the queue.",
+        entry ? "Save" : "Add " + role,
+        () => {
+          const name = $("alias").value.trim(),
+            raw = $("topic")
+              .value.split(",")
+              .map((x) => x.trim().replace(/\s+/g, " "));
+          function reject(el, msg) {
+            el.setCustomValidity(msg);
+            el.reportValidity();
+            return false;
+          }
+          if (!name || list.some((x, k) => k !== i && x.name.toLowerCase() === name.toLowerCase()))
+            return reject($("alias"), "Choose a unique, non-empty alias.");
+          if (raw.some((x) => !x || x.length > 28) || (!tutor && raw.length !== 1))
+            return reject($("topic"), "Use one topic per request, up to 28 characters per topic.");
+          const keys = [...new Set(raw.map((x) => x.toLowerCase()))],
+            topics = keys.map(
+              (k) =>
+                known.find((x) => x.toLowerCase() === k) || raw.find((x) => x.toLowerCase() === k),
+            );
+          const p = tutor ? { name, skills: topics } : { name, topic: topics[0] };
+          act(
+            () => {
+              if (entry) list[i] = p;
+              else list.push(p);
+            },
+            name + (entry ? " updated." : " added."),
+          );
+        },
+      );
+      $("fields").innerHTML =
+        '<label>Alias<input id="alias" required maxlength="22" autocomplete="off"></label><label>' +
+        (tutor ? "Topics" : "Topic") +
+        '<input id="topic" required autocomplete="off" maxlength="180" list="choices"></label><datalist id="choices">' +
+        known.map((v) => '<option value="' + esc(v) + '"></option>').join("") +
+        "</datalist>";
+      $("alias").value = entry?.name || "";
+      $("topic").value = entry ? (tutor ? entry.skills.join(", ") : entry.topic) : "";
+      $("fields").oninput = (e) => e.target.setCustomValidity("");
+      $("remove").hidden = !entry;
+      $("remove").onclick = () => {
+        act(() => list.splice(i, 1), entry.name + " removed.");
+        $("dlg").close();
+      };
+      $("alias").focus();
+    }
+    $("editor").onsubmit = (e) => {
+      e.preventDefault();
+      if (onConfirm() !== false) $("dlg").close();
+    };
+    $("cancel").onclick = () => $("dlg").close();
+    $("add").onclick = () => edit(false);
+    $("addTutor").onclick = () => edit(true);
+    $("students").onclick = (e) => {
+      const { s, why } = e.target.dataset;
+      if (s !== undefined) edit(false, +s);
+      if (why === undefined) return;
+      const i = +why,
+        { students, tutors } = state,
+        p = students[i];
+      const group = capacityGroup(students, tutors, plan, i);
+      const count = group.people.length,
+        seats = group.tutors.length;
+      const names = group.people.map((k) => students[k].name).join(", ");
+      const staff = group.tutors.map((k) => tutors[k].name).join(", ");
+      let reason;
+      if (!seats)
+        reason =
+          "No tutor on duty covers " +
+          p.topic +
+          ". Add a tutor with this topic or check the spelling.";
+      else if (seats >= count)
+        reason =
+          "There is a free tutor along a chain of swaps. Switch to Optimized to make the most matches in queue order.";
+      else
+        reason =
+          "These " +
+          count +
+          " students share just " +
+          seats +
+          " qualified " +
+          (seats === 1 ? "tutor" : "tutors") +
+          ". To seat " +
+          p.name +
+          " too, add a tutor for " +
+          p.topic +
+          " or wait for the next round.";
+      modal(
+        "Why is " + p.name + " waiting?",
+        reason + "\n\nStudents · " + names + "\nTutors · " + (staff || "None"),
+        "Got it",
+        () => {},
+      );
+      $("cancel").hidden = true;
+    };
+    $("tutors").onclick = (e) => {
+      if (e.target.dataset.t !== undefined) edit(true, +e.target.dataset.t);
+    };
+    $("greedy").onclick = () => {
+      opt = false;
+      render();
+    };
+    $("smart").onclick = () => {
+      opt = true;
+      render();
+    };
+    $("undo").onclick = () => {
+      ({ state, opt } = JSON.parse(historyStack.pop()));
+      render();
+      $("notice").textContent = "Previous roster restored.";
+    };
+    $("finish").onclick = () =>
+      modal(
+        "Finish round " + state.round + "?",
+        total(plan) +
+          " served. Waiting students keep their queue order in the next round. Export first if you need a record.",
+        "Finish round",
+        () =>
+          act(() => {
+            state.students = state.students.filter((_, i) => plan[i] < 0);
+            state.round++;
+          }, "Round completed. Tutors remain available."),
+      );
+    function reset(demo) {
+      modal(
+        demo ? "Restore the sample?" : "Start a new session?",
+        "This replaces the current roster. Undo will restore it.",
+        demo ? "Load sample" : "Start empty",
+        () =>
+          act(
+            () => {
+              state = demo ? sample() : { round: 1, students: [], tutors: [] };
+              opt = true;
+            },
+            demo ? "Sample restored." : "Empty roster. Changes stay in this tab.",
+          ),
+      );
+    }
+    $("demo").onclick = () => reset(true);
+    $("reset").onclick = () => reset(false);
+    $("how").onclick = () => {
+      modal(
+        "How matching works",
+        "First fit takes the first qualified free tutor in list order. Optimized matching looks for a chain of swaps that adds a seat without displacing anyone already served. Both follow arrival order. Tap Waiting to inspect a shortage. Review the plan before each round. Lists are limited to 150 each. Use matching topic names, ignoring letter case. Nothing is saved on refresh.",
+        "Got it",
+        () => {},
+      );
+      $("cancel").hidden = true;
+    };
+    $("save").onclick = () => {
+      const cell = (v) =>
+        '"' +
+        String(v)
+          .replace(/^(?=[=+@\-\t\r])/, "'")
+          .replaceAll('"', '""') +
+        '"';
+      const rows = [
+        ["round", "queue", "student", "topic", "tutor", "status"],
+        ...state.students.map((p, i) => [
+          state.round,
+          i + 1,
+          p.name,
+          p.topic,
+          state.tutors[plan[i]]?.name || "",
+          plan[i] < 0 ? "waiting" : "matched",
+        ]),
+      ];
+      const blob = new Blob([rows.map((r) => r.map(cell).join(",")).join("\r\n")], {
+        type: "text/csv;charset=utf-8",
+      });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "turntable-round-" + state.round + ".csv";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    };
+    render();
+  </script>
+</html>
